@@ -1,0 +1,66 @@
+
+<!DOCTYPE html><html lang="it"><head><meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no"/>
+<title>Virtual Garage — Definitivo</title>
+<style>
+:root{--bg:#0b0f14;--panel:#0f172a;--text:#e5e7eb;--muted:#94a3b8;--accent:#60a5fa;--line:#1f2937;--good:#22c55e}
+*{box-sizing:border-box; -webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:var(--bg);color:var(--text);font-family:Inter,system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif}
+header{position:sticky;top:0;z-index:10;display:flex;justify-content:space-between;align-items:center;padding:10px 14px;background:rgba(10,16,25,.85);backdrop-filter:blur(8px);border-bottom:1px solid #0b1220}
+.brand{font-weight:800;letter-spacing:.3px}
+.tag{font-size:12px;color:#93c5fd;border:1px solid #1e293b;padding:2px 8px;border-radius:999px}
+main{padding:12px;display:grid;gap:12px}
+.panel{background:linear-gradient(180deg,#0f172a,#0b1220);border:1px solid #0b1220;border-radius:14px;padding:12px;box-shadow:0 10px 30px rgba(0,0,0,.25)}
+.thumbs{display:flex;gap:8px;overflow-x:auto;padding:6px}
+.thumb{width:64px;height:64px;border:1px solid var(--line);border-radius:12px;overflow:hidden;flex:0 0 auto;cursor:pointer;position:relative}
+.thumb img{width:100%;height:100%;object-fit:cover}
+.thumb.active::after{content:'';position:absolute;inset:-2px;border:2px solid white;border-radius:12px}
+.hero{width:100%;height:220px;border-radius:12px;border:1px solid var(--line);overflow:hidden;background:#0b0f14;display:grid;place-items:center}
+.hero img{width:100%;height:100%;object-fit:contain}
+h1{font-size:20px;margin:10px 0 4px}
+.sub{color:var(--muted);font-size:12px;margin-bottom:8px}
+table{width:100%;border-collapse:collapse;border:1px solid var(--line);border-radius:12px;overflow:hidden}
+th,td{padding:10px;border-bottom:1px solid var(--line);font-size:14px}
+thead th{text-align:left;background:#0b1220;color:#cbd5e1}
+tbody tr:last-child td{border-bottom:none}
+.delta{color:var(--good);font-weight:700}
+.actions{display:grid;gap:8px;margin-top:10px}
+.btn{padding:12px;border-radius:12px;border:1px solid var(--line);background:#0b1220;color:#e2e8f0;font-weight:600;text-align:center;cursor:pointer}
+</style></head>
+<body><header><div class="brand">🏁 Virtual Garage</div><div class="tag">Offline</div></header>
+<main>
+<section class="panel"><div class="thumbs" id="thumbs"></div></section>
+<section class="panel">
+  <div class="hero"><img id="hero" alt=""/></div>
+  <h1 id="title"></h1>
+  <div class="sub" id="subtitle">Stock</div>
+  <table><thead><tr><th></th><th>Stock</th><th>Upgraded</th><th></th></tr></thead>
+    <tbody>
+      <tr><td>Horsepower</td><td id="hpStock">—</td><td id="hpUp">—</td><td class="delta" id="hpDelta">—</td></tr>
+      <tr><td>Torque</td><td id="tqStock">—</td><td id="tqUp">—</td><td class="delta" id="tqDelta">—</td></tr>
+      <tr><td>Weight</td><td id="wtStock">—</td><td id="wtUp">—</td><td class="delta" id="wtDelta">—</td></tr>
+      <tr><td>0–60 mph</td><td id="zStock">—</td><td id="zUp">—</td><td class="delta" id="zDelta">—</td></tr>
+    </tbody></table>
+  <div class="actions"><div class="btn" id="previewBtn">Preview Changes</div></div>
+</section>
+</main>
+<script>
+const DATA = {"nissan-350z": {"label": "2003 Nissan 350Z", "variants": [{"key": "nissan-350z-blue-stock", "name": "350Z Blue (Stock)", "src": "assets/cars/nissan-350z-blue-stock.png", "role": "stock"}, {"key": "nissan-350z-blue-tuned", "name": "350Z Blue (Tuned)", "src": "assets/cars/nissan-350z-blue-tuned.png", "role": "upgraded"}, {"key": "nissan-350z-white-stock", "name": "350Z White (Stock)", "src": "assets/cars/nissan-350z-white-stock.png", "role": "stock"}, {"key": "nissan-350z-white-widebody", "name": "350Z White Widebody", "src": "assets/cars/nissan-350z-white-widebody.png", "role": "upgraded"}], "stats": {"stock": {"hp": 287, "tq": 274, "weight": 3230, "zeroTo60": 5.4}, "upgrade": {"hp": 315, "tq": 292, "weight": 3180, "zeroTo60": 5.1}}}, "bmw-e36": {"label": "BMW E36 M Coupé", "variants": [{"key": "bmw-e36-stock", "name": "E36 Stock", "src": "assets/cars/bmw-e36-stock.png", "role": "stock"}, {"key": "bmw-e36-tuned", "name": "E36 Tuned", "src": "assets/cars/bmw-e36-tuned.png", "role": "upgraded"}], "stats": {"stock": {"hp": 240, "tq": 236, "weight": 3175, "zeroTo60": 5.6}, "upgrade": {"hp": 275, "tq": 265, "weight": 3125, "zeroTo60": 5.2}}}, "subaru-wrx": {"label": "Subaru WRX", "variants": [{"key": "subaru-wrx-front", "name": "WRX Front", "src": "assets/cars/subaru-wrx-front.png", "role": "stock"}, {"key": "subaru-wrx-rear", "name": "WRX Rear", "src": "assets/cars/subaru-wrx-rear.png", "role": "upgraded"}], "stats": {"stock": {"hp": 268, "tq": 258, "weight": 3360, "zeroTo60": 5.7}, "upgrade": {"hp": 300, "tq": 305, "weight": 3320, "zeroTo60": 5.3}}}, "lamborghini-gallardo": {"label": "Lamborghini Gallardo", "variants": [{"key": "lamborghini-gallardo-orange", "name": "Gallardo Orange", "src": "assets/cars/lamborghini-gallardo-orange.png", "role": "stock"}, {"key": "lamborghini-gallardo-yellow", "name": "Gallardo Yellow", "src": "assets/cars/lamborghini-gallardo-yellow.png", "role": "upgraded"}], "stats": {"stock": {"hp": 520, "tq": 376, "weight": 3250, "zeroTo60": 3.7}, "upgrade": {"hp": 560, "tq": 398, "weight": 3220, "zeroTo60": 3.5}}}};
+const allItems = [];
+Object.keys(DATA).forEach(carKey => { DATA[carKey].variants.forEach(v => allItems.push(Object.assign({carKey}, v))); });
+const thumbs = document.getElementById('thumbs');
+const hero = document.getElementById('hero');
+const title = document.getElementById('title');
+const subtitle = document.getElementById('subtitle');
+const hpStock = document.getElementById('hpStock'); const hpUp = document.getElementById('hpUp'); const hpDelta = document.getElementById('hpDelta');
+const tqStock = document.getElementById('tqStock'); const tqUp = document.getElementById('tqUp'); const tqDelta = document.getElementById('tqDelta');
+const wtStock = document.getElementById('wtStock'); const wtUp = document.getElementById('wtUp'); const wtDelta = document.getElementById('wtDelta');
+const zStock = document.getElementById('zStock'); const zUp = document.getElementById('zUp'); const zDelta = document.getElementById('zDelta');
+function fmtLbs(n){ return n.toLocaleString('en-US') + ' lbs'; } function fmtSec(n){ return n.toFixed(1) + ' sec'; }
+function renderCarousel(){ thumbs.innerHTML=''; allItems.forEach((item,idx)=>{ const el=document.createElement('div'); el.className='thumb'+(idx===0?' active':''); el.dataset.index=idx; el.innerHTML='<img src="'+item.src+'" alt="'+item.name+'"/>'; thumbs.appendChild(el); }); }
+let currentIndex=0;
+function selectIndex(i){ currentIndex=i; document.querySelectorAll('.thumb').forEach(t=>t.classList.remove('active')); const active=document.querySelector('.thumb[data-index="'+i+'"]'); if(active) active.classList.add('active'); const item=allItems[i]; const model=DATA[item.carKey]; hero.src=item.src; title.textContent=model.label; subtitle.textContent=item.role==='upgraded'?'Upgraded':'Stock'; const s=model.stats.stock; const u=model.stats.upgrade; hpStock.textContent=s.hp; hpUp.textContent=u.hp; hpDelta.textContent='+'+(u.hp-s.hp); tqStock.textContent=s.tq+' lb-ft'; tqUp.textContent=u.tq+' lb-ft'; tqDelta.textContent='+'+(u.tq-s.tq); wtStock.textContent=fmtLbs(s.weight); wtUp.textContent=fmtLbs(u.weight); wtDelta.textContent=(u.weight-s.weight).toString(); const dz=(u.zeroTo60-s.zeroTo60); zStock.textContent=fmtSec(s.zeroTo60); zUp.textContent=fmtSec(u.zeroTo60); zDelta.textContent=(dz>0?'+':'')+dz.toFixed(1); }
+thumbs.addEventListener('click', e=>{ const t=e.target.closest('.thumb'); if(!t) return; selectIndex(parseInt(t.dataset.index,10)); });
+document.getElementById('previewBtn').addEventListener('click', ()=>{ window.scrollTo({ top:0, behavior:'smooth' }); });
+renderCarousel(); selectIndex(0);
+</script></body></html>

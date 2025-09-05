@@ -1,0 +1,1 @@
+Virtual Garage — build completa con immagini integrate. Apri index.html. I dati stock/upgraded sono modificabili in index.html nella costante DATA.
